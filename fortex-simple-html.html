@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fortex Mining</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{font-family:system-ui}@keyframes slide{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}.slide{animation:slide .3s}</style>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-gray-800 to-blue-900 min-h-screen text-white p-6">
+<div id="notif" class="fixed top-6 right-6 bg-green-600 px-6 py-4 rounded-xl shadow-2xl z-50 hidden slide"></div>
+<div class="max-w-4xl mx-auto">
+<div class="bg-gray-800/80 rounded-2xl p-6 mb-6 border border-gray-700/50">
+<div class="flex items-center gap-4">
+<div class="w-16 h-16 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center font-bold text-2xl">FTX</div>
+<div><h1 class="text-3xl font-bold">Fortex</h1><p class="text-gray-400">Token Mining</p></div>
+</div>
+</div>
+
+<div class="bg-gray-800/80 rounded-2xl mb-6 border border-gray-700/50">
+<div class="flex border-b border-gray-700">
+<button onclick="tab('dash')" class="flex-1 py-4 font-semibold text-blue-400 border-b-2 border-blue-400" id="t-dash">Dashboard</button>
+<button onclick="tab('up')" class="flex-1 py-4 font-semibold text-gray-400" id="t-up">Upgrades</button>
+<button onclick="tab('lead')" class="flex-1 py-4 font-semibold text-gray-400" id="t-lead">Leaderboard</button>
+<button onclick="tab('wall')" class="flex-1 py-4 font-semibold text-gray-400" id="t-wall">Wallet</button>
+</div>
+</div>
+
+<div class="bg-gray-800/80 rounded-2xl p-6 border border-gray-700/50">
+<div id="dash">
+<div class="bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl p-8 mb-6 border border-blue-500/20">
+<div class="flex justify-between items-center">
+<div><p class="text-blue-200 text-sm">Balance</p><h2 id="bal" class="text-5xl font-bold">1250.45</h2><p class="text-blue-300">FORTEX</p></div>
+<div class="w-20 h-20 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center font-bold text-3xl">FTX</div>
+</div>
+<div class="grid grid-cols-2 gap-4 mt-6">
+<div class="bg-blue-800/40 rounded-xl p-4"><p class="text-blue-200 text-sm">Rate</p><p id="rate" class="text-2xl font-bold">0.05/h</p></div>
+<div class="bg-blue-800/40 rounded-xl p-4"><p class="text-blue-200 text-sm">Level</p><p id="lv" class="text-2xl font-bold">3</p></div>
+</div>
+</div>
+<div class="bg-gray-800/80 rounded-2xl p-6 mb-6">
+<div class="flex justify-between items-center mb-4">
+<div><h3 class="font-bold">Daily Claim</h3><p id="timer" class="text-2xl font-bold text-green-400 mt-2">Ready!</p></div>
+<button id="cbtn" onclick="claim()" class="px-8 py-3 rounded-xl font-semibold bg-green-600 hover:bg-green-700">Claim</button>
+</div>
+<div class="h-2 bg-gray-700 rounded-full"><div id="prog" class="h-full bg-blue-600" style="width:100%"></div></div>
+</div>
+<div class="bg-gray-800/80 rounded-2xl p-6">
+<div class="flex justify-between items-center">
+<div><p id="streak" class="text-4xl font-bold text-yellow-400">7 Days</p><p class="text-gray-400">+50 FORTEX bonus</p></div>
+<button onclick="daily()" class="px-6 py-3 rounded-xl font-semibold bg-yellow-600 hover:bg-yellow-700">Claim Daily</button>
+</div>
+</div>
+</div>
+
+<div id="up" class="hidden"><h2 class="text-2xl font-bold mb-6">Upgrades</h2><div id="upc"></div></div>
+<div id="lead" class="hidden"><h2 class="text-2xl font-bold mb-6">Leaderboard</h2><div id="ldc"></div></div>
+<div id="wall" class="hidden"><h2 class="text-2xl font-bold mb-6">Wallet</h2><div id="wc"></div></div>
+</div>
+</div>
+
+<script>
+let s={bal:1250.45,rate:0.05,lv:3,str:7,wall:false,lc:Date.now()-90000000,ld:Date.now()-90000000,con:false,
+ups:[{id:1,n:'Basic',r:0.05,c:0,l:1,o:true},{id:2,n:'Advanced',r:0.15,c:500,l:2,o:true},{id:3,n:'Pro',r:0.35,c:1500,l:3,o:true},{id:4,n:'Elite',r:0.75,c:5000,l:4,o:false},{id:5,n:'Master',r:1.50,c:15000,l:5,o:false}],
+lb:[{r:1,a:'0x742d...3f9a',b:125430.50},{r:2,a:'0x8a1c...7d2b',b:98765.23},{r:3,a:'0x3f4e...1a8c',b:87654.12},{r:4,a:'0x9b2d...4e5f',b:76543.98},{r:5,a:'You',b:1250.45}]};
+
+function n(m){document.getElementById('notif').textContent=m;document.getElementById('notif').classList.remove('hidden');setTimeout(()=>document.getElementById('notif').classList.add('hidden'),3000)}
+function u(){document.getElementById('bal').textContent=s.bal.toFixed(2);document.getElementById('rate').textContent=s.rate.toFixed(2)+'/h';document.getElementById('lv').textContent=s.lv;document.getElementById('streak').textContent=s.str+' Days'}
+function ft(ms){if(ms<=0)return"Ready!";const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000),s=Math.floor((ms%60000)/1000);return `${h}h ${m}m ${s}s`}
+
+setInterval(()=>{const tl=86400000-(Date.now()-s.lc),t=document.getElementById('timer'),b=document.getElementById('cbtn'),p=document.getElementById('prog');
+if(tl<=0){const c=s.rate*24;t.textContent=c.toFixed(2)+' FORTEX';t.className='text-2xl font-bold text-green-400 mt-2';b.disabled=false;b.className='px-8 py-3 rounded-xl font-semibold bg-green-600 hover:bg-green-700';p.style.width='100%'}
+else{t.textContent=ft(tl);t.className='text-2xl font-bold text-blue-400 mt-2';b.disabled=true;b.className='px-8 py-3 rounded-xl font-semibold bg-gray-700 text-gray-500 cursor-not-allowed';p.style.width=((86400000-tl)/864000)+'%'}},100);
+
+function claim(){const tl=86400000-(Date.now()-s.lc);if(tl<=0){const c=s.rate*24;s.bal+=c;s.lc=Date.now();u();n(`Claimed ${c.toFixed(2)} FORTEX! 💎`)}}
+function daily(){const tl=86400000-(Date.now()-s.ld);if(tl<=0){s.bal+=50;s.str+=1;s.ld=Date.now();u();n('Daily +50 FORTEX 🎁')}else{n('Already claimed! ⏰')}}
+function upg(id){const up=s.ups.find(u=>u.id===id);if(up&&!up.o&&s.bal>=up.c){s.bal-=up.c;s.rate=up.r;s.lv=up.l;up.o=true;u();rup();n(`Upgraded! ${up.r}/h ⚡`)}else if(up.o){n('Already owned! ✓')}else{n('Insufficient balance! ⚠️')}}
+function cw(){if(s.con)return;s.con=true;n('Connecting... 🔄');setTimeout(()=>{s.wall=true;s.con=false;rw();n('Connected! ✓')},2000)}
+function dc(){s.wall=false;rw();n('Disconnected! 👋')}
+function wd(){if(!s.wall){n('Connect wallet! 🔒');return}if(s.bal>0){const a=Math.min(s.bal,100);s.bal-=a;u();n(`Withdrawing ${a.toFixed(2)}... 💸`)}else{n('Insufficient! ⚠️')}}
+
+function tab(t){['dash','up','lead','wall'].forEach(x=>{document.getElementById(x).classList.add('hidden');document.getElementById('t-'+x).classList.remove('text-blue-400','border-b-2','border-blue-400');document.getElementById('t-'+x).classList.add('text-gray-400')});
+document.getElementById(t).classList.remove('hidden');document.getElementById('t-'+t).classList.remove('text-gray-400');document.getElementById('t-'+t).classList.add('text-blue-400','border-b-2','border-blue-400');
+if(t==='up')rup();if(t==='lead')rlb();if(t==='wall')rw()}
+
+function rup(){document.getElementById('upc').innerHTML=s.ups.map(u=>`<div class="bg-gray-800/80 rounded-xl p-6 mb-4 border-2 ${u.o?'border-green-500/50':'border-gray-700/50'}"><div class="flex justify-between items-center"><div><h3 class="font-bold">${u.n} Miner</h3><p class="text-gray-400">Level ${u.l}</p><div class="flex gap-6 mt-2"><div><p class="text-sm text-gray-400">Rate</p><p class="text-xl font-bold text-blue-400">${u.r}/h</p></div><div><p class="text-sm text-gray-400">Cost</p><p class="font-bold">${u.c} FORTEX</p></div></div></div><button onclick="upg(${u.id})" ${u.o||s.bal<u.c?'disabled':''} class="px-6 py-3 rounded-xl font-semibold ${u.o?'bg-green-500/20 text-green-400':s.bal>=u.c?'bg-blue-600 hover:bg-blue-700':'bg-gray-700 text-gray-500 cursor-not-allowed'}">${u.o?'Owned':'Upgrade'}</button></div></div>`).join('')}
+
+function rlb(){s.lb[4].b=s.bal;document.getElementById('ldc').innerHTML=s.lb.map(e=>`<div class="bg-gray-800/80 rounded-xl p-6 mb-4 border ${e.a==='You'?'border-blue-500':'border-gray-700/50'}"><div class="flex justify-between items-center"><div class="flex items-center gap-4"><div class="w-12 h-12 rounded-full flex items-center justify-center font-bold text-xl ${e.r===1?'bg-yellow-500/20 text-yellow-400':e.r===2?'bg-gray-400/20 text-gray-300':'bg-blue-500/20 text-blue-400'}">#${e.r}</div><div><p class="font-bold">${e.a}</p><p class="text-sm text-gray-400">Mining since 2024</p></div></div><div class="text-right"><p class="text-2xl font-bold text-blue-400">${e.b.toFixed(2)}</p><p class="text-sm text-gray-400">FORTEX</p></div></div></div>`).join('')}
+
+function rw(){document.getElementById('wc').innerHTML=!s.wall?`<div class="bg-gray-800/80 rounded-2xl p-8 text-center border border-gray-700/50"><div class="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center mx-auto mb-6"><svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg></div><h3 class="text-2xl font-bold mb-3">Connect World ID</h3><p class="text-gray-400 mb-8">Enable transactions</p><button onclick="cw()" ${s.con?'disabled':''} class="bg-blue-600 hover:bg-blue-700 px-10 py-4 rounded-xl font-bold">${s.con?'Connecting...':'Connect'}</button></div>`:`<div class="space-y-4"><div class="bg-gradient-to-br from-green-600 to-green-700 rounded-2xl p-6"><div class="flex items-center gap-3 mb-4"><div class="w-3 h-3 bg-green-300 rounded-full animate-pulse"></div><p class="font-semibold">Connected</p></div><p class="text-2xl font-bold">0x742d...3f9a</p><p class="text-green-200 mt-2">Verified ✓</p></div><div class="bg-gray-800/80 rounded-2xl p-6 border border-gray-700/50"><h3 class="font-bold mb-4">Actions</h3><div class="space-y-3"><button onclick="wd()" class="w-full bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 py-4 rounded-xl font-semibold">Withdraw</button><button onclick="n('History... 📜')" class="w-full bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 py-4 rounded-xl font-semibold">History</button><button onclick="dc()" class="w-full bg-red-600/20 hover:bg-red-600/30 text-red-400 py-4 rounded-xl font-semibold">Disconnect</button></div></div></div>`}
+
+u();
+</script>
+</body>
+</html>
